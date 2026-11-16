@@ -1,0 +1,18 @@
+# Dataset gambar berukuran besar (2 GB) - diabaikan dari git
+dataset/
+*.zip
+*.tar.gz
+
+# Python cache & virtual environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

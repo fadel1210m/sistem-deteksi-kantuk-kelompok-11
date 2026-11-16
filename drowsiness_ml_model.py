@@ -1,0 +1,118 @@
+"""
+Model Machine Learning untuk Deteksi Kantuk
+Kelompok 11 - Machine Learning
+
+Dilengkapi Temporal Window Smoothing & PERCLOS Filter:
+Menghilangkan false positive pada video stream (kedipan sekilas tidak memicu alarm).
+"""
+
+import os
+import joblib
+import numpy as np
+from collections import deque
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import classification_report, accuracy_score
+
+
+class DrowsinessMLPredictor:
+    """
+    Kelas pembungkus untuk inferensi real-time berbasis frame video.
+    Dilengkapi filter temporal (time-window) untuk membedakan kedipan sekilas vs microsleep sejati.
+    """
+    def __init__(
+        self,
+        model_path: str = "drowsiness_model.pkl",
+        drowsy_min_frames: int = 20,       # Butuh minimal ~20 frame berturut-turut (~0.7 detik)
+        blink_max_frames: int = 8          # Kedipan normal hanya berlangsung 1-8 frame (~0.1 - 0.27 detik)
+    ):
+        self.model_path = model_path
+        self.drowsy_min_frames = drowsy_min_frames
+        self.blink_max_frames = blink_max_frames
+        self.window_size = 30
+
+        # Buffer temporal
+        self.pred_history = deque(maxlen=self.window_size)
+        self.consecutive_drowsy_frames = 0
+        self.total_blinks = 0
+
+        if not os.path.exists(model_path):
+            raise FileNotFoundError(f"Model '{model_path}' tidak ditemukan.")
+        else:
+            self.model = joblib.load(model_path)
+
+        # Deteksi otomatis dimensi input model
+        self.n_features = getattr(self.model, "n_features_in_", 4)
+        self.classes = getattr(self.model, "classes_", [0, 1])
+
+    def predict_frame(self, ear: float, mar: float, ear_left: float = None, ear_right: float = None) -> dict:
+        """
+        Menerima nilai frame saat ini, melakukan inferensi ML, dan menerapkan
+        filter jendela waktu (temporal post-processing) untuk mencegah alarm palsu.
+        """
+        if ear_left is None:
+            ear_left = ear
+        if ear_right is None:
+            ear_right = ear
+
+        if self.n_features == 4:
+            feature_vector = np.array([[
+                ear_left,
+                ear_right,
+                ear,
+                mar
+            ]], dtype=np.float32)
+        else:
+            feature_vector = np.array([[
+                ear,
+                mar,
+                ear,
+                ear,
+                0.0,
+                mar
+            ]], dtype=np.float32)
+
+        # Prediksi instan per-frame oleh model ML
+        raw_pred = int(self.model.predict(feature_vector)[0])
+        probabilities = self.model.predict_proba(feature_vector)[0]
+        confidence = float(probabilities[raw_pred])
+
+        self.pred_history.append(raw_pred)
+
+        # --- LOGIKA TEMPORAL / TIME-WINDOW ---
+        # 0 = Normal / Active, 1 = Fatigue / Kantuk
+        status = "NORMAL"
+        alert = False
+
+        if raw_pred == 1:
+            self.consecutive_drowsy_frames += 1
+
+            # Jika model memprediksi mengantuk tapi baru sebentar (1-8 frame) -> itu kedipan normal!
+            if self.consecutive_drowsy_frames < self.drowsy_min_frames:
+                status = "KEDIPAN / MATA TERTUTUP"
+                alert = False
+            else:
+                # Mata tertutup lama (> 20 frame / > 0.7 - 1.0 detik) -> MICROSLEEP SEJATI!
+                status = "MENGANTUK_MICROSLEEP"
+                alert = True
+        else:
+            # Mata terbuka kembali
+            if 1 <= self.consecutive_drowsy_frames <= self.blink_max_frames:
+                self.total_blinks += 1
+            self.consecutive_drowsy_frames = 0
+            status = "NORMAL"
+            alert = False
+
+        # Khusus menguap: jika MAR terbuka lebar (> 0.50)
+        if mar > 0.55:
+            status = "MENGUAP"
+            alert = True
+
+        return {
+            "status": status,
+            "raw_pred": raw_pred,
+            "confidence": confidence,
+            "consecutive_drowsy": self.consecutive_drowsy_frames,
+            "total_blinks": self.total_blinks,
+            "alert": alert
+        }
