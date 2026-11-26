@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SI-K3 Drowsiness Monitoring | Kelompok 11</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --green: #10b981;
+            --yellow: #f59e0b;
+            --red: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* Navbar */
+        .navbar {
+            background: #0b1120;
+            border-bottom: 1px solid var(--card-border);
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand h1 { font-size: 1.2rem; font-weight: 700; color: #fff; }
+        .brand p { font-size: 0.8rem; color: var(--muted); }
+        .nav-tabs { display: flex; gap: 8px; }
+        .tab-btn {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid transparent;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover { color: #fff; background: #1e293b; }
+        .tab-btn.active { background: var(--primary); color: #fff; }
+
+        /* Container */
+        .container { max-width: 1280px; margin: 24px auto; padding: 0 24px; }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi-value { font-size: 1.8rem; font-weight: 700; margin-top: 6px; }
+
+        /* Tabs Content */
+        .tab-section { display: none; }
+        .tab-section.active { display: block; }
+
+        /* Monitoring Grid */
+        .monitor-grid {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) { .monitor-grid { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .panel-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+
+        .video-wrapper {
+            width: 100%;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 3px solid var(--card-border);
+            transition: border-color 0.2s;
+        }
+        .video-wrapper.alert-red { border-color: var(--red); box-shadow: 0 0 20px rgba(239, 68, 68, 0.45); }
+        .video-wrapper.alert-yellow { border-color: var(--yellow); }
+        .video-wrapper img { width: 100%; display: block; }
+
+        /* Controls & Metrics */
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+        select, input {
+            width: 100%;
+            padding: 10px 12px;
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-secondary { background: #334155; color: #fff; }
+        .btn-success { background: var(--green); color: #fff; }
+        .btn-danger { background: var(--red); color: #fff; }
+        .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .metric-box {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .metric-box span { font-size: 0.78rem; color: var(--muted); display: block; }
+        .metric-box strong { font-size: 1.25rem; color: #38bdf8; }
+
+        .progress-bg {
+            width: 100%;
+            height: 12px;
+            background: #0f172a;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+            margin-top: 6px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--green);
+            transition: width 0.15s, background 0.15s;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: #064e3b;
+            color: #34d399;
+        }
+        .status-badge.danger { background: #7f1d1d; color: #fca5a5; }
+        .status-badge.warning { background: #78350f; color: #fcd34d; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--card-border); }
+        th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+        tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+        .pill {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .pill-red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .pill-yellow { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+        .pill-green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+        .pill-gray { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+
+        .worker-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">
+            <h1>SI-K3 Pemantauan Kantuk Real-Time</h1>
+            <p>Sistem Informasi Keselamatan Kerja & Armada | Kelompok 11</p>
+        </div>
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('monitoring', this)">Live Monitoring</button>
+            <button class="tab-btn" onclick="switchTab('logs', this)">Riwayat Insiden</button>
+            <button class="tab-btn" onclick="switchTab('workers', this)">Data Pekerja</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- KPI Summary -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Status Deteksi Saat Ini</div>
+                <div class="kpi-value" id="kpi-status" style="font-size: 1.2rem; margin-top: 12px;">
+                    <span class="status-badge">MEMUAT...</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Insiden Microsleep</div>
+                <div class="kpi-value" id="kpi-microsleep" style="color: var(--red);">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Insiden Menguap</div>
+                <div class="kpi-value" id="kpi-yawn" style="color: var(--yellow);">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Perlu Tindak Lanjut K3</div>
+                <div class="kpi-value" id="kpi-pending" style="color: #38bdf8;">0</div>
+            </div>
+        </div>
+
+        <!-- TAB 1: LIVE MONITORING -->
+        <div id="tab-monitoring" class="tab-section active">
+            <div class="monitor-grid">
+                <div class="panel">
+                    <div class="panel-title">
+                        <span>Kamera Pengawas Langsung</span>
+                        <span id="live-fps" style="font-size: 0.85rem; color: var(--muted);">0 FPS</span>
+                    </div>
+                    <div class="video-wrapper" id="video-box">
+                        <img src="/video_feed" alt="Live Camera Feed">
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Kontrol & Metrik AI</div>
+
+                    <div class="form-group">
+                        <label for="worker-select">Pekerja / Pengemudi yang Dipantau</label>
+                        <select id="worker-select" onchange="changeActiveWorker()"></select>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn btn-primary" onclick="switchMode()" id="btn-mode">
+                            Mode: MACHINE_LEARNING
+                        </button>
+                        <button class="btn btn-secondary" onclick="resetStats()">Reset Counter</button>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-box">
+                            <span>Eye Aspect Ratio (EAR)</span>
+                            <strong id="val-ear">0.000</strong>
+                        </div>
+                        <div class="metric-box">
+                            <span>Mouth Aspect Ratio (MAR)</span>
+                            <strong id="val-mar">0.000</strong>
+                        </div>
+                        <div class="metric-box">
+                            <span>Total Kedipan</span>
+                            <strong id="val-blinks" style="color: #fff;">0</strong>
+                        </div>
+                        <div class="metric-box">
+                            <span>Total Menguap</span>
+                            <strong id="val-yawns" style="color: #fff;">0</strong>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                            <span style="color: var(--muted);">Drowsy Meter (Durasi Mata Tertutup)</span>
+                            <strong id="val-drowsy-pct">0%</strong>
+                        </div>
+                        <div class="progress-bg">
+                            <div class="progress-fill" id="drowsy-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: RIWAYAT INSIDEN -->
+        <div id="tab-logs" class="tab-section">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>Riwayat Kejadian Kantuk (Database SQLite)</span>
+                    <a href="/api/export_csv" class="btn btn-success btn-sm" style="text-decoration: none;">
+                        Export Laporan (.CSV)
+                    </a>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Waktu</th>
+                                <th>Pekerja</th>
+                                <th>Divisi / Shift</th>
+                                <th>Jenis Insiden</th>
+                                <th>EAR / MAR</th>
+                                <th>Mode</th>
+                                <th>Tindak Lanjut K3</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: DATA PEKERJA -->
+        <div id="tab-workers" class="tab-section">
+            <div class="panel">
+                <div class="panel-title">Manajemen Data Pekerja / Pengemudi Shift</div>
+
+                <form onsubmit="addWorker(event)" class="worker-form-grid">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Kode Pekerja</label>
+                        <input type="text" id="w-code" placeholder="cth: DRV-004" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Nama Lengkap</label>
+                        <input type="text" id="w-name" placeholder="Nama pekerja" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Divisi / Armada</label>
+                        <input type="text" id="w-div" placeholder="Logistik / Operator" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Jadwal Shift</label>
+                        <input type="text" id="w-shift" placeholder="Shift Malam (22:00 - 06:00)" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">+ Tambah Pekerja</button>
+                </form>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kode</th>
+                            <th>Nama</th>
+                            <th>Divisi / Armada</th>
+                            <th>Shift</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workers-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            btn.classList.add('active');
+
+            if (tabName === 'logs') loadLogs();
+            if (tabName === 'workers') loadWorkers();
+        }
+
+        async function fetchLiveStatus() {
+            try {
+                const res = await fetch('/api/live_status');
+                const data = await res.json();
+                const live = data.live;
+                const stats = data.stats;
+
+                // Update KPI
+                document.getElementById('kpi-microsleep').innerText = stats.total_microsleep;
+                document.getElementById('kpi-yawn').innerText = stats.total_yawn;
+                document.getElementById('kpi-pending').innerText = stats.pending_actions;
+
+                const statusEl = document.getElementById('kpi-status');
+                const videoBox = document.getElementById('video-box');
+                videoBox.classList.remove('alert-red', 'alert-yellow');
+
+                let badgeClass = '';
+                if (live.status_raw.includes('MICROSLEEP')) {
+                    badgeClass = 'danger';
+                    videoBox.classList.add('alert-red');
+                } else if (live.status_raw === 'MENGUAP' || live.status_raw.includes('KEDIPAN')) {
+                    badgeClass = 'warning';
+                    videoBox.classList.add('alert-yellow');
+                }
+                statusEl.innerHTML = `<span class="status-badge ${badgeClass}">${live.status}</span>`;
+
+                // Update Live Metrics
+                document.getElementById('live-fps').innerText = live.fps + ' FPS';
+                document.getElementById('val-ear').innerText = live.ear.toFixed(3);
+                document.getElementById('val-mar').innerText = live.mar.toFixed(3);
+                document.getElementById('val-blinks').innerText = live.total_blinks;
+                document.getElementById('val-yawns').innerText = live.total_yawns;
+                document.getElementById('btn-mode').innerText = 'Mode: ' + live.active_mode;
+
+                // Drowsy Bar
+                const pct = live.drowsy_ratio;
+                document.getElementById('val-drowsy-pct').innerText = pct + '%';
+                const bar = document.getElementById('drowsy-bar');
+                bar.style.width = pct + '%';
+                bar.style.background = pct < 40 ? 'var(--green)' : (pct < 100 ? 'var(--yellow)' : 'var(--red)');
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function loadWorkers() {
+            const res = await fetch('/api/workers');
+            const workers = await res.json();
+
+            const select = document.getElementById('worker-select');
+            const currentVal = select.value;
+            select.innerHTML = workers.map(w =>
+                `<option value="${w.id}">${w.worker_code} - ${w.name} (${w.shift})</option>`
+            ).join('');
+            if (currentVal) select.value = currentVal;
+
+            const tbody = document.getElementById('workers-tbody');
+            tbody.innerHTML = workers.map(w => `
+                <tr>
+                    <td><strong>${w.worker_code}</strong></td>
+                    <td>${w.name}</td>
+                    <td>${w.division}</td>
+                    <td>${w.shift}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="deleteWorker(${w.id})">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function addWorker(e) {
+            e.preventDefault();
+            const payload = {
+                worker_code: document.getElementById('w-code').value,
+                name: document.getElementById('w-name').value,
+                division: document.getElementById('w-div').value,
+                shift: document.getElementById('w-shift').value
+            };
+            const res = await fetch('/api/workers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                e.target.reset();
+                loadWorkers();
+            } else {
+                const err = await res.json();
+                alert(err.error || 'Gagal menambah pekerja.');
+            }
+        }
+
+        async function deleteWorker(id) {
+            if (!confirm('Hapus data pekerja ini?')) return;
+            await fetch('/api/workers/' + id, { method: 'DELETE' });
+            loadWorkers();
+        }
+
+        async function changeActiveWorker() {
+            const worker_id = document.getElementById('worker-select').value;
+            await fetch('/api/set_worker', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ worker_id })
+            });
+        }
+
+        async function switchMode() {
+            await fetch('/api/switch_mode', { method: 'POST' });
+            fetchLiveStatus();
+        }
+
+        async function resetStats() {
+            await fetch('/api/reset_stats', { method: 'POST' });
+            fetchLiveStatus();
+        }
+
+        async function loadLogs() {
+            const res = await fetch('/api/logs');
+            const logs = await res.json();
+            const tbody = document.getElementById('logs-tbody');
+            tbody.innerHTML = logs.map(l => {
+                const isMicrosleep = l.event_type.includes('MICROSLEEP');
+                const eventPill = isMicrosleep
+                    ? `<span class="pill pill-red">${l.event_type}</span>`
+                    : `<span class="pill pill-yellow">${l.event_type}</span>`;
+
+                const statusPill = l.status_tindak_lanjut === 'SUDAH_DIINGATKAN'
+                    ? `<span class="pill pill-green">Sudah Diingatkan</span>`
+                    : `<span class="pill pill-gray">Belum Ditindak</span>`;
+
+                const actionBtn = l.status_tindak_lanjut === 'BELUM_DITINDAK'
+                    ? `<button class="btn btn-primary btn-sm" onclick="handleLog(${l.id})">Tandai Diingatkan</button>`
+                    : `-`;
+
+                return `
+                    <tr>
+                        <td>${l.timestamp}</td>
+                        <td><strong>${l.worker_name}</strong><br><small style="color:var(--muted)">${l.worker_code}</small></td>
+                        <td>${l.division}<br><small style="color:var(--muted)">${l.shift}</small></td>
+                        <td>${eventPill}</td>
+                        <td>${l.ear.toFixed(3)} / ${l.mar.toFixed(3)}</td>
+                        <td><small>${l.mode}</small></td>
+                        <td>${statusPill}</td>
+                        <td>${actionBtn}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function handleLog(id) {
+            await fetch(`/api/logs/${id}/handle`, { method: 'POST' });
+            loadLogs();
+            fetchLiveStatus();
+        }
+
+        // Initial load & polling
+        loadWorkers();
+        fetchLiveStatus();
+        setInterval(fetchLiveStatus, 500);
+        setInterval(() => {
+            if (document.getElementById('tab-logs').classList.contains('active')) loadLogs();
+        }, 3000);
+    </script>
+</body>
+</html>
