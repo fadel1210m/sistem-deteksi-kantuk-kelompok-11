@@ -180,7 +180,15 @@ def main():
             ear_avg = feats["ear_avg"]
             mar = feats["mar"]
 
-            # Visualisasi Landmark Mata & Mulut
+            # Visualisasi Landmark & Kontur Mata serta Mulut
+            left_eye_arr = np.array([[int(p[0]), int(p[1])] for p in feats["left_eye_pts"]], dtype=np.int32)
+            right_eye_arr = np.array([[int(p[0]), int(p[1])] for p in feats["right_eye_pts"]], dtype=np.int32)
+            mouth_arr = np.array([[int(p[0]), int(p[1])] for p in feats["mouth_pts"]], dtype=np.int32)
+
+            cv2.polylines(frame, [left_eye_arr], isClosed=True, color=(0, 255, 255), thickness=1)
+            cv2.polylines(frame, [right_eye_arr], isClosed=True, color=(0, 255, 255), thickness=1)
+            cv2.polylines(frame, [mouth_arr], isClosed=True, color=(255, 100, 255), thickness=1)
+
             for pt in feats["left_eye_pts"] + feats["right_eye_pts"]:
                 cv2.circle(frame, (int(pt[0]), int(pt[1])), 2, (0, 255, 255), -1)
             for pt in feats["mouth_pts"]:
@@ -241,23 +249,53 @@ def main():
                     status_text = f"ML: FOKUS / NORMAL ({conf*100:.0f}%)"
                     status_color = (0, 255, 0)
 
-        # --- HUD (Head-Up Display) Overlay ---
-        overlay = frame.copy()
-        cv2.rectangle(overlay, (10, 10), (450, 185), (20, 20, 20), -1)
-        cv2.addWeighted(overlay, 0.65, frame, 0.35, 0, frame)
+        # Ambil statistik & progress meter sesuai mode aktif
+        if active_mode == "RULE_BASED":
+            disp_blinks = rule_detector.total_blinks
+            disp_yawns = rule_detector.total_yawns
+            closed_cnt = rule_detector.eye_closed_counter
+            closed_max = rule_detector.drowsy_min_frames
+        else:
+            disp_blinks = ml_predictor.total_blinks
+            disp_yawns = ml_predictor.total_yawns
+            closed_cnt = ml_predictor.consecutive_drowsy_frames
+            closed_max = ml_predictor.drowsy_min_frames
 
-        cv2.putText(frame, f"SISTEM DETEKSI KANTUK [Kelompok 11]", (20, 35),
+        # --- HUD (Head-Up Display) Overlay ---
+        panel_w = min(w - 20, 560)
+        overlay = frame.copy()
+        cv2.rectangle(overlay, (10, 10), (10 + panel_w, 195), (20, 20, 20), -1)
+        # Bottom shortcut bar
+        cv2.rectangle(overlay, (0, h - 32), (w, h), (20, 20, 20), -1)
+        cv2.addWeighted(overlay, 0.68, frame, 0.32, 0, frame)
+
+        cv2.putText(frame, "SISTEM DETEKSI KANTUK [Kelompok 11]", (22, 34),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 2)
-        cv2.putText(frame, f"Mode: {active_mode} [Tekan 'M' utk ganti]", (20, 60),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.45, (200, 200, 200), 1)
-        cv2.putText(frame, f"FPS: {fps:.1f} | EAR: {ear_avg:.3f} | MAR: {mar:.3f}", (20, 85),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1)
-        cv2.putText(frame, f"Kedipan: {rule_detector.total_blinks} | Menguap: {rule_detector.total_yawns}", (20, 110),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+        cv2.putText(frame, f"Mode Aktif: {active_mode}", (22, 58),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.48, (180, 220, 255), 1)
+        cv2.putText(frame, f"FPS: {fps:.1f}  |  EAR: {ear_avg:.3f}  |  MAR: {mar:.3f}", (22, 82),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.48, (0, 255, 255), 1)
+        cv2.putText(frame, f"Kedipan: {disp_blinks}  |  Menguap: {disp_yawns}", (22, 106),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.48, (255, 255, 255), 1)
+
+        # Drowsy Meter Progress Bar
+        ratio = min(1.0, closed_cnt / max(1, closed_max))
+        bar_x, bar_y, bar_w, bar_h = 22, 120, 220, 12
+        cv2.rectangle(frame, (bar_x, bar_y), (bar_x + bar_w, bar_y + bar_h), (70, 70, 70), -1)
+        bar_color = (0, 255, 0) if ratio < 0.4 else ((0, 215, 255) if ratio < 1.0 else (0, 0, 255))
+        if ratio > 0:
+            cv2.rectangle(frame, (bar_x, bar_y), (bar_x + int(bar_w * ratio), bar_y + bar_h), bar_color, -1)
+        cv2.rectangle(frame, (bar_x, bar_y), (bar_x + bar_w, bar_y + bar_h), (200, 200, 200), 1)
+        cv2.putText(frame, f"Drowsy Meter: {int(ratio * 100)}%", (bar_x + bar_w + 12, bar_y + 11),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.42, (220, 220, 220), 1)
 
         # Status Banner
-        cv2.putText(frame, f"STATUS: {status_text}", (20, 145),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.65, status_color, 2)
+        cv2.putText(frame, f"STATUS: {status_text}", (22, 170),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.62, status_color, 2)
+
+        # Bottom shortcut hint
+        cv2.putText(frame, "[M] Ganti Mode   |   [R] Reset Statistik   |   [Q / Esc] Keluar",
+                    (15, h - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (210, 210, 210), 1)
 
         # Border alert jika bahaya
         if is_alert:
@@ -274,8 +312,7 @@ def main():
             print(f"[+] Berganti mode ke: {active_mode}")
         elif key == ord('r') or key == ord('R'):
             rule_detector.reset()
-            ml_predictor.total_blinks = 0
-            ml_predictor.consecutive_drowsy_frames = 0
+            ml_predictor.reset()
             print("[+] Counter statistik di-reset.")
 
     cap.release()

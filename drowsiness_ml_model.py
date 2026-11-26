@@ -24,17 +24,22 @@ class DrowsinessMLPredictor:
         self,
         model_path: str = "drowsiness_model.pkl",
         drowsy_min_frames: int = 20,       # Butuh minimal ~20 frame berturut-turut (~0.7 detik)
-        blink_max_frames: int = 8          # Kedipan normal hanya berlangsung 1-8 frame (~0.1 - 0.27 detik)
+        blink_max_frames: int = 8,         # Kedipan normal hanya berlangsung 1-8 frame (~0.1 - 0.27 detik)
+        yawn_min_frames: int = 10          # Menguap terhitung jika mulut terbuka >= 10 frame
     ):
         self.model_path = model_path
         self.drowsy_min_frames = drowsy_min_frames
         self.blink_max_frames = blink_max_frames
+        self.yawn_min_frames = yawn_min_frames
         self.window_size = 30
 
         # Buffer temporal
         self.pred_history = deque(maxlen=self.window_size)
         self.consecutive_drowsy_frames = 0
+        self.mouth_open_counter = 0
         self.total_blinks = 0
+        self.total_yawns = 0
+        self.is_currently_yawning = False
 
         if not os.path.exists(model_path):
             raise FileNotFoundError(f"Model '{model_path}' tidak ditemukan.")
@@ -92,6 +97,16 @@ class DrowsinessMLPredictor:
                 self.total_blinks += 1
             self.consecutive_drowsy_frames = 0
 
+        # Hitung event menguap agar tidak bertambah berkali-kali dalam 1 kali menguap
+        if is_yawning:
+            self.mouth_open_counter += 1
+            if self.mouth_open_counter >= self.yawn_min_frames and not self.is_currently_yawning:
+                self.total_yawns += 1
+                self.is_currently_yawning = True
+        else:
+            self.mouth_open_counter = 0
+            self.is_currently_yawning = False
+
         # --- 2. EVALUASI PRIORITAS STATUS & MENGUAP ---
         # Prioritas bahaya: MICROSLEEP (mata terpejam lama) > MENGUAP > KEDIPAN > NORMAL
         if self.consecutive_drowsy_frames >= self.drowsy_min_frames:
@@ -100,7 +115,7 @@ class DrowsinessMLPredictor:
             else:
                 status = "MENGANTUK_MICROSLEEP"
             alert = True
-        elif is_yawning:
+        elif is_yawning and self.mouth_open_counter >= self.yawn_min_frames:
             status = "MENGUAP"
             alert = True
         elif 1 <= self.consecutive_drowsy_frames < self.drowsy_min_frames:
@@ -116,6 +131,16 @@ class DrowsinessMLPredictor:
             "confidence": confidence,
             "consecutive_drowsy": self.consecutive_drowsy_frames,
             "total_blinks": self.total_blinks,
+            "total_yawns": self.total_yawns,
             "alert": alert,
             "is_yawning": is_yawning
         }
+
+    def reset(self):
+        """Reset seluruh penghitung dan buffer temporal."""
+        self.pred_history.clear()
+        self.consecutive_drowsy_frames = 0
+        self.mouth_open_counter = 0
+        self.total_blinks = 0
+        self.total_yawns = 0
+        self.is_currently_yawning = False
