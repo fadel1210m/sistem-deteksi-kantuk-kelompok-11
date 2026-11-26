@@ -31,6 +31,7 @@ except ImportError:
 from feature_extraction import extract_features_from_landmarks
 from rule_based_detector import RuleBasedDrowsinessDetector
 from drowsiness_ml_model import DrowsinessMLPredictor
+from event_logger import DrowsinessEventLogger
 
 # Cek ketersediaan winsound untuk alarm audio di Windows
 try:
@@ -138,6 +139,7 @@ def main():
         yawn_min_frames=18
     )
     ml_predictor = DrowsinessMLPredictor("drowsiness_model.pkl")
+    event_logger = DrowsinessEventLogger("drowsiness_events.csv", cooldown_seconds=3.0)
     alarm = SoundAlarm()
 
     active_mode = "RULE_BASED"  # Pilihan: 'RULE_BASED' atau 'MACHINE_LEARNING'
@@ -195,6 +197,7 @@ def main():
                 cv2.circle(frame, (int(pt[0]), int(pt[1])), 2, (255, 100, 255), -1)
 
             # Klasifikasi sesuai Mode Aktif
+            conf = 1.0
             if active_mode == "RULE_BASED":
                 res = rule_detector.update(ear_avg, mar)
                 status_raw = res["status"]
@@ -248,6 +251,16 @@ def main():
                 else:
                     status_text = f"ML: FOKUS / NORMAL ({conf*100:.0f}%)"
                     status_color = (0, 255, 0)
+
+            # Catat kejadian bahaya/menguap ke drowsiness_events.csv (dengan cooldown)
+            if is_alert:
+                event_logger.log_event(
+                    event_type=status_raw,
+                    mode=active_mode,
+                    ear=ear_avg,
+                    mar=mar,
+                    confidence=conf
+                )
 
         # Ambil statistik & progress meter sesuai mode aktif
         if active_mode == "RULE_BASED":
