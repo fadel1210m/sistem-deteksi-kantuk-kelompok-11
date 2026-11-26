@@ -192,7 +192,11 @@ def main():
                 status_raw = res["status"]
                 is_alert = res["alert"]
 
-                if status_raw == "MENGANTUK_MICROSLEEP":
+                if status_raw == "MENGANTUK_MICROSLEEP_DAN_MENGUAP":
+                    status_text = "BAHAYA: MICROSLEEP + MENGUAP!"
+                    status_color = (0, 0, 255)  # Merah
+                    alarm.trigger_beep(2000, 400)
+                elif status_raw == "MENGANTUK_MICROSLEEP":
                     status_text = "BAHAYA: MENGANTUK / MICROSLEEP!"
                     status_color = (0, 0, 255)  # Merah
                     alarm.trigger_beep(1800, 350)
@@ -218,7 +222,11 @@ def main():
                 is_alert = res["alert"]
                 conf = res.get("confidence", 0.0)
 
-                if status_raw == "MENGANTUK_MICROSLEEP":
+                if status_raw == "MENGANTUK_MICROSLEEP_DAN_MENGUAP":
+                    status_text = f"BAHAYA: MICROSLEEP + MENGUAP! ({conf*100:.0f}%)"
+                    status_color = (0, 0, 255)
+                    alarm.trigger_beep(2000, 400)
+                elif status_raw == "MENGANTUK_MICROSLEEP":
                     status_text = f"BAHAYA: MICROSLEEP ({conf*100:.0f}%)"
                     status_color = (0, 0, 255)
                     alarm.trigger_beep(1800, 350)

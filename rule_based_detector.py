@@ -66,7 +66,9 @@ class RuleBasedDrowsinessDetector:
         if mar > self.mar_threshold:
             self.mouth_open_counter += 1
             if self.mouth_open_counter >= self.yawn_min_frames:
-                if status != "MENGANTUK_MICROSLEEP":
+                if status == "MENGANTUK_MICROSLEEP":
+                    status = "MENGANTUK_MICROSLEEP_DAN_MENGUAP"
+                elif status != "MENGANTUK_MICROSLEEP_DAN_MENGUAP":
                     status = "MENGUAP"
                 if not self.is_currently_yawning:
                     self.total_yawns += 1

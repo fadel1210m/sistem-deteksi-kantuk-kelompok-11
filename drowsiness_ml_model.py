@@ -81,32 +81,34 @@ class DrowsinessMLPredictor:
 
         # --- LOGIKA TEMPORAL / TIME-WINDOW ---
         # 0 = Normal / Active, 1 = Fatigue / Kantuk
-        status = "NORMAL"
-        alert = False
+        is_yawning = (mar > 0.55)
+        is_eyes_closed = (raw_pred == 1) and (ear < 0.24)
 
-        if raw_pred == 1:
+        if is_eyes_closed:
             self.consecutive_drowsy_frames += 1
-
-            # Jika model memprediksi mengantuk tapi baru sebentar (1-8 frame) -> itu kedipan normal!
-            if self.consecutive_drowsy_frames < self.drowsy_min_frames:
-                status = "KEDIPAN / MATA TERTUTUP"
-                alert = False
-            else:
-                # Mata tertutup lama (> 20 frame / > 0.7 - 1.0 detik) -> MICROSLEEP SEJATI!
-                status = "MENGANTUK_MICROSLEEP"
-                alert = True
         else:
-            # Mata terbuka kembali
+            # Mata terbuka kembali (atau hanya menguap tanpa menutup mata)
             if 1 <= self.consecutive_drowsy_frames <= self.blink_max_frames:
                 self.total_blinks += 1
             self.consecutive_drowsy_frames = 0
-            status = "NORMAL"
-            alert = False
 
-        # Khusus menguap: jika MAR terbuka lebar (> 0.50)
-        if mar > 0.55:
+        # --- 2. EVALUASI PRIORITAS STATUS & MENGUAP ---
+        # Prioritas bahaya: MICROSLEEP (mata terpejam lama) > MENGUAP > KEDIPAN > NORMAL
+        if self.consecutive_drowsy_frames >= self.drowsy_min_frames:
+            if is_yawning:
+                status = "MENGANTUK_MICROSLEEP_DAN_MENGUAP"
+            else:
+                status = "MENGANTUK_MICROSLEEP"
+            alert = True
+        elif is_yawning:
             status = "MENGUAP"
             alert = True
+        elif 1 <= self.consecutive_drowsy_frames < self.drowsy_min_frames:
+            status = "KEDIPAN / MATA TERTUTUP"
+            alert = False
+        else:
+            status = "NORMAL"
+            alert = False
 
         return {
             "status": status,
@@ -114,5 +116,6 @@ class DrowsinessMLPredictor:
             "confidence": confidence,
             "consecutive_drowsy": self.consecutive_drowsy_frames,
             "total_blinks": self.total_blinks,
-            "alert": alert
+            "alert": alert,
+            "is_yawning": is_yawning
         }
