@@ -27,7 +27,16 @@ import pandas as pd
 from tqdm import tqdm
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import SVC
+from sklearn.metrics import (
+    classification_report,
+    confusion_matrix,
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score
+)
 
 from main_app import UniversalFaceMesh
 from feature_extraction import extract_features_from_landmarks
@@ -128,32 +137,58 @@ def train_model_from_csv(csv_path: str = "dataset_features.csv", model_output: s
 
     print(f"[-] Data Latih (Train) : {X_train.shape[0]} sampel")
     print(f"[-] Data Uji (Test)    : {X_test.shape[0]} sampel")
-    print("[-] Melatih Random Forest Classifier...")
+    print("\n[-] Menjalankan eksperimen komparasi 3 algoritma...\n")
 
-    clf = RandomForestClassifier(
-        n_estimators=100,
-        max_depth=10,
-        random_state=42,
-        class_weight="balanced"
-    )
-    clf.fit(X_train, y_train)
+    models = {
+        "Logistic Regression": LogisticRegression(random_state=42),
+        "SVM (Kernel RBF)": SVC(kernel="rbf", C=1.0, probability=True, random_state=42),
+        "Random Forest (n=100, d=10)": RandomForestClassifier(
+            n_estimators=100,
+            max_depth=10,
+            random_state=42,
+            class_weight="balanced"
+        )
+    }
 
-    # Evaluasi Model
-    y_pred = clf.predict(X_test)
-    acc = accuracy_score(y_test, y_pred)
-    cm = confusion_matrix(y_test, y_pred)
+    best_model = None
+    best_name = ""
+    best_acc = -1.0
+    best_pred = None
 
-    print(f"\n[+] AKURASI EVALUASI: {acc * 100:.2f}%")
-    print("\n[+] Confusion Matrix:")
+    print(f"{'Algoritma':<28} | {'Akurasi':<8} | {'Presisi':<8} | {'Recall':<8} | {'F1-Score':<8}")
+    print("-" * 72)
+
+    for name, model in models.items():
+        model.fit(X_train, y_train)
+        y_pred = model.predict(X_test)
+
+        acc = accuracy_score(y_test, y_pred)
+        prec = precision_score(y_test, y_pred)
+        rec = recall_score(y_test, y_pred)
+        f1 = f1_score(y_test, y_pred)
+
+        print(f"{name:<28} | {acc*100:>6.2f}%  | {prec:>8.2f} | {rec:>8.2f} | {f1:>8.2f}")
+
+        if acc > best_acc:
+            best_acc = acc
+            best_model = model
+            best_name = name
+            best_pred = y_pred
+
+    print("-" * 72)
+    print(f"\n[+] MODEL TERBAIK: {best_name} (Akurasi: {best_acc * 100:.2f}%)")
+
+    cm = confusion_matrix(y_test, best_pred)
+    print("\n[+] Confusion Matrix (Model Terbaik):")
     print(f"    [[TN: {cm[0][0]:<4}  FP: {cm[0][1]:<4}]")
     print(f"     [FN: {cm[1][0]:<4}  TP: {cm[1][1]:<4}]]")
 
-    print("\n[+] Laporan Klasifikasi:")
-    print(classification_report(y_test, y_pred, target_names=["Active (Normal)", "Fatigue (Kantuk)"]))
+    print("\n[+] Laporan Klasifikasi (Model Terbaik):")
+    print(classification_report(y_test, best_pred, target_names=["Active (Normal)", "Fatigue (Kantuk)"]))
 
-    # Simpan model
-    joblib.dump(clf, model_output)
-    print(f"[+] Model final berhasil disimpan ke '{model_output}'!")
+    # Simpan model terbaik
+    joblib.dump(best_model, model_output)
+    print(f"[+] Model final ({best_name}) berhasil disimpan ke '{model_output}'!")
 
 
 if __name__ == "__main__":
