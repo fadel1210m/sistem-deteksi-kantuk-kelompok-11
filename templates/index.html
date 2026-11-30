@@ -6,64 +6,113 @@
     <title>SI-K3 Drowsiness Monitoring | Kelompok 11</title>
     <style>
         :root {
-            --bg: #0f172a;
-            --card: #1e293b;
-            --card-border: #334155;
-            --text: #f1f5f9;
-            --muted: #94a3b8;
-            --primary: #3b82f6;
-            --primary-hover: #2563eb;
-            --green: #10b981;
-            --yellow: #f59e0b;
-            --red: #ef4444;
+            --bg: #F7F7F7;
+            --surface: #FFFFFF;
+            --surface-alt: #EEEEEE;
+            --border: #DCDCDC;
+            --charcoal: #393E46;
+            --charcoal-hover: #2B2F36;
+            --muted: #6B7280;
+            --green: #15803D;
+            --green-bg: #DCFCE7;
+            --yellow: #B45309;
+            --yellow-bg: #FEF3C7;
+            --red: #B91C1C;
+            --red-bg: #FEE2E2;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: var(--bg);
+            color: var(--charcoal);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
 
         /* Navbar */
         .navbar {
-            background: #0b1120;
-            border-bottom: 1px solid var(--card-border);
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
             padding: 14px 28px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
         }
-        .brand h1 { font-size: 1.2rem; font-weight: 700; color: #fff; }
-        .brand p { font-size: 0.8rem; color: var(--muted); }
-        .nav-tabs { display: flex; gap: 8px; }
+        .brand h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--charcoal);
+            letter-spacing: -0.01em;
+        }
+        .brand p {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            background: var(--surface-alt);
+            padding: 4px;
+            border-radius: 10px;
+        }
         .tab-btn {
             background: transparent;
             color: var(--muted);
-            border: 1px solid transparent;
-            padding: 8px 16px;
-            border-radius: 8px;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 7px;
             cursor: pointer;
             font-weight: 600;
-            font-size: 0.9rem;
-            transition: all 0.2s;
+            font-size: 0.86rem;
+            transition: all 0.2s ease;
         }
-        .tab-btn:hover { color: #fff; background: #1e293b; }
-        .tab-btn.active { background: var(--primary); color: #fff; }
+        .tab-btn:hover {
+            color: var(--charcoal);
+        }
+        .tab-btn.active {
+            background: var(--charcoal);
+            color: #FFFFFF;
+        }
 
         /* Container */
-        .container { max-width: 1280px; margin: 24px auto; padding: 0 24px; }
+        .container {
+            max-width: 1240px;
+            margin: 24px auto;
+            padding: 0 24px;
+        }
 
         /* KPI Grid */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
+            gap: 14px;
+            margin-bottom: 20px;
         }
         .kpi-card {
-            background: var(--card);
-            border: 1px solid var(--card-border);
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 18px;
+            padding: 16px 18px;
         }
-        .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-        .kpi-value { font-size: 1.8rem; font-weight: 700; margin-top: 6px; }
+        .kpi-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-top: 6px;
+            color: var(--charcoal);
+        }
 
         /* Tabs Content */
         .tab-section { display: none; }
@@ -73,59 +122,85 @@
         .monitor-grid {
             display: grid;
             grid-template-columns: 1.45fr 1fr;
-            gap: 20px;
+            gap: 18px;
         }
         @media (max-width: 900px) { .monitor-grid { grid-template-columns: 1fr; } }
 
         .panel {
-            background: var(--card);
-            border: 1px solid var(--card-border);
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 12px;
             padding: 20px;
         }
-        .panel-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--charcoal);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--surface-alt);
+        }
 
         .video-wrapper {
             width: 100%;
-            background: #000;
+            background: #1A1C20;
             border-radius: 10px;
             overflow: hidden;
-            border: 3px solid var(--card-border);
-            transition: border-color 0.2s;
+            border: 2px solid var(--border);
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
-        .video-wrapper.alert-red { border-color: var(--red); box-shadow: 0 0 20px rgba(239, 68, 68, 0.45); }
-        .video-wrapper.alert-yellow { border-color: var(--yellow); }
+        .video-wrapper.alert-red {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.2);
+        }
+        .video-wrapper.alert-yellow {
+            border-color: var(--yellow);
+            box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.18);
+        }
         .video-wrapper img { width: 100%; display: block; }
 
         /* Controls & Metrics */
         .form-group { margin-bottom: 14px; }
-        .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
         select, input {
             width: 100%;
-            padding: 10px 12px;
-            background: #0f172a;
-            border: 1px solid var(--card-border);
+            padding: 9px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
             border-radius: 8px;
-            color: #fff;
+            color: var(--charcoal);
             font-size: 0.9rem;
+            outline: none;
         }
+        select:focus, input:focus { border-color: var(--charcoal); }
+
         .btn {
-            padding: 10px 16px;
-            border: none;
+            padding: 9px 15px;
+            border: 1px solid transparent;
             border-radius: 8px;
             font-weight: 600;
             cursor: pointer;
-            font-size: 0.9rem;
-            transition: opacity 0.2s;
+            font-size: 0.86rem;
+            transition: all 0.15s ease;
         }
-        .btn:hover { opacity: 0.9; }
-        .btn-primary { background: var(--primary); color: #fff; }
-        .btn-secondary { background: #334155; color: #fff; }
-        .btn-success { background: var(--green); color: #fff; }
-        .btn-danger { background: var(--red); color: #fff; }
-        .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+        .btn-primary { background: var(--charcoal); color: #FFFFFF; }
+        .btn-primary:hover { background: var(--charcoal-hover); }
+        .btn-secondary { background: var(--surface-alt); color: var(--charcoal); border-color: var(--border); }
+        .btn-secondary:hover { background: #E2E2E2; }
+        .btn-danger { background: var(--red-bg); color: var(--red); border-color: #FECACA; }
+        .btn-danger:hover { background: #FECACA; }
+        .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
 
-        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+        .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 
         .metrics-grid {
             display: grid;
@@ -134,66 +209,124 @@
             margin-bottom: 16px;
         }
         .metric-box {
-            background: #0f172a;
-            border: 1px solid var(--card-border);
-            padding: 12px;
+            background: var(--bg);
+            border: 1px solid var(--surface-alt);
+            padding: 12px 14px;
             border-radius: 8px;
         }
-        .metric-box span { font-size: 0.78rem; color: var(--muted); display: block; }
-        .metric-box strong { font-size: 1.25rem; color: #38bdf8; }
+        .metric-box span { font-size: 0.76rem; color: var(--muted); display: block; }
+        .metric-box strong { font-size: 1.25rem; color: var(--charcoal); }
 
         .progress-bg {
             width: 100%;
-            height: 12px;
-            background: #0f172a;
+            height: 10px;
+            background: var(--surface-alt);
             border-radius: 999px;
             overflow: hidden;
-            border: 1px solid var(--card-border);
             margin-top: 6px;
         }
         .progress-fill {
             height: 100%;
             width: 0%;
-            background: var(--green);
+            background: var(--charcoal);
             transition: width 0.15s, background 0.15s;
+        }
+
+        .model-mini-note {
+            margin-top: 16px;
+            padding: 10px 12px;
+            background: var(--surface-alt);
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: var(--charcoal);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .status-badge {
             display: inline-block;
-            padding: 6px 12px;
+            padding: 5px 12px;
             border-radius: 999px;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 700;
-            background: #064e3b;
-            color: #34d399;
+            background: var(--green-bg);
+            color: var(--green);
         }
-        .status-badge.danger { background: #7f1d1d; color: #fca5a5; }
-        .status-badge.warning { background: #78350f; color: #fcd34d; }
+        .status-badge.danger { background: var(--red-bg); color: var(--red); }
+        .status-badge.warning { background: var(--yellow-bg); color: var(--yellow); }
 
         /* Tables */
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
-        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--card-border); }
-        th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
-        tr:hover { background: rgba(255, 255, 255, 0.02); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.87rem; }
+        th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--surface-alt); }
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            background: var(--bg);
+        }
+        tr:hover { background: var(--bg); }
 
         .pill {
             padding: 4px 8px;
             border-radius: 6px;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: 600;
+            display: inline-block;
         }
-        .pill-red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-        .pill-yellow { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-        .pill-green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-        .pill-gray { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+        .pill-red { background: var(--red-bg); color: var(--red); }
+        .pill-yellow { background: var(--yellow-bg); color: var(--yellow); }
+        .pill-green { background: var(--green-bg); color: var(--green); }
+        .pill-gray { background: var(--surface-alt); color: var(--charcoal); }
 
         .worker-form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
             gap: 12px;
             align-items: end;
             margin-bottom: 18px;
+            padding: 14px;
+            background: var(--bg);
+            border-radius: 10px;
+            border: 1px solid var(--surface-alt);
         }
+
+        /* Info Model Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .info-list { list-style: none; }
+        .info-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--surface-alt);
+            font-size: 0.88rem;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .info-list li:last-child { border-bottom: none; }
+        .info-key { color: var(--muted); }
+        .info-val { font-weight: 600; color: var(--charcoal); text-align: right; }
+
+        .cm-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .cm-cell {
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            background: var(--bg);
+            border: 1px solid var(--surface-alt);
+        }
+        .cm-cell span { font-size: 0.75rem; color: var(--muted); display: block; }
+        .cm-cell strong { font-size: 1.3rem; color: var(--charcoal); }
     </style>
 </head>
 <body>
@@ -201,12 +334,13 @@
     <nav class="navbar">
         <div class="brand">
             <h1>SI-K3 Pemantauan Kantuk Real-Time</h1>
-            <p>Sistem Informasi Keselamatan Kerja & Armada | Kelompok 11</p>
+            <p>Sistem Informasi Keselamatan Kerja & Armada • Kelompok 11</p>
         </div>
         <div class="nav-tabs">
             <button class="tab-btn active" onclick="switchTab('monitoring', this)">Live Monitoring</button>
             <button class="tab-btn" onclick="switchTab('logs', this)">Riwayat Insiden</button>
             <button class="tab-btn" onclick="switchTab('workers', this)">Data Pekerja</button>
+            <button class="tab-btn" onclick="switchTab('model-info', this)">Info Model</button>
         </div>
     </nav>
 
@@ -214,22 +348,22 @@
         <!-- KPI Summary -->
         <div class="kpi-grid">
             <div class="kpi-card">
-                <div class="kpi-label">Status Deteksi Saat Ini</div>
-                <div class="kpi-value" id="kpi-status" style="font-size: 1.2rem; margin-top: 12px;">
+                <div class="kpi-label">Status Deteksi</div>
+                <div class="kpi-value" id="kpi-status" style="font-size: 1.1rem; margin-top: 10px;">
                     <span class="status-badge">MEMUAT...</span>
                 </div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Insiden Microsleep</div>
-                <div class="kpi-value" id="kpi-microsleep" style="color: var(--red);">0</div>
+                <div class="kpi-value" id="kpi-microsleep">0</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Insiden Menguap</div>
-                <div class="kpi-value" id="kpi-yawn" style="color: var(--yellow);">0</div>
+                <div class="kpi-value" id="kpi-yawn">0</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Perlu Tindak Lanjut K3</div>
-                <div class="kpi-value" id="kpi-pending" style="color: #38bdf8;">0</div>
+                <div class="kpi-value" id="kpi-pending">0</div>
             </div>
         </div>
 
@@ -239,7 +373,7 @@
                 <div class="panel">
                     <div class="panel-title">
                         <span>Kamera Pengawas Langsung</span>
-                        <span id="live-fps" style="font-size: 0.85rem; color: var(--muted);">0 FPS</span>
+                        <span id="live-fps" style="font-size: 0.82rem; color: var(--muted); font-weight: 500;">0 FPS</span>
                     </div>
                     <div class="video-wrapper" id="video-box">
                         <img src="/video_feed" alt="Live Camera Feed">
@@ -272,22 +406,27 @@
                         </div>
                         <div class="metric-box">
                             <span>Total Kedipan</span>
-                            <strong id="val-blinks" style="color: #fff;">0</strong>
+                            <strong id="val-blinks">0</strong>
                         </div>
                         <div class="metric-box">
                             <span>Total Menguap</span>
-                            <strong id="val-yawns" style="color: #fff;">0</strong>
+                            <strong id="val-yawns">0</strong>
                         </div>
                     </div>
 
-                    <div style="margin-top: 10px;">
-                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
-                            <span style="color: var(--muted);">Drowsy Meter (Durasi Mata Tertutup)</span>
+                    <div style="margin-top: 8px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.82rem;">
+                            <span style="color: var(--muted); font-weight: 600;">Drowsy Meter (Durasi Mata Tertutup)</span>
                             <strong id="val-drowsy-pct">0%</strong>
                         </div>
                         <div class="progress-bg">
                             <div class="progress-fill" id="drowsy-bar"></div>
                         </div>
+                    </div>
+
+                    <div class="model-mini-note">
+                        <span>Model: <strong>Random Forest</strong> (Akurasi 91,75%)</span>
+                        <a href="#" onclick="document.querySelectorAll('.tab-btn')[3].click(); return false;" style="color: var(--charcoal); font-weight: 600; text-decoration: underline;">Detail &rarr;</a>
                     </div>
                 </div>
             </div>
@@ -298,7 +437,7 @@
             <div class="panel">
                 <div class="panel-title">
                     <span>Riwayat Kejadian Kantuk (Database SQLite)</span>
-                    <a href="/api/export_csv" class="btn btn-success btn-sm" style="text-decoration: none;">
+                    <a href="/api/export_csv" class="btn btn-primary btn-sm" style="text-decoration: none;">
                         Export Laporan (.CSV)
                     </a>
                 </div>
@@ -361,6 +500,98 @@
                 </table>
             </div>
         </div>
+
+        <!-- TAB 4: INFO MODEL -->
+        <div id="tab-model-info" class="tab-section">
+            <div class="info-grid">
+                <div class="panel">
+                    <div class="panel-title">Spesifikasi Model Machine Learning</div>
+                    <ul class="info-list">
+                        <li><span class="info-key">Algoritma Utama</span><span class="info-val">Random Forest Classifier</span></li>
+                        <li><span class="info-key">Hyperparameter</span><span class="info-val">n_estimators=100, max_depth=10</span></li>
+                        <li><span class="info-key">File Model</span><span class="info-val">drowsiness_model.pkl</span></li>
+                        <li><span class="info-key">Ekstraksi Landmark</span><span class="info-val">MediaPipe Face Mesh (468 Titik)</span></li>
+                        <li><span class="info-key">Fitur Input (4 Fitur)</span><span class="info-val">ear_left, ear_right, ear_avg, mar</span></li>
+                        <li><span class="info-key">Kelas Output</span><span class="info-val">Active (0) &amp; Fatigue (1)</span></li>
+                    </ul>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Dataset &amp; Preprocessing</div>
+                    <ul class="info-list">
+                        <li><span class="info-key">Sumber Dataset</span><span class="info-val">Kaggle Drowsiness Prediction</span></li>
+                        <li><span class="info-key">Total Citra Mentah</span><span class="info-val">9.120 Citra (4.560 Active / 4.560 Fatigue)</span></li>
+                        <li><span class="info-key">Sampel Ekstraksi CSV</span><span class="info-val">2.000 Sampel (dataset_features.csv)</span></li>
+                        <li><span class="info-key">Preprocessing</span><span class="info-val">BGR &rarr; RGB, Face Filter, Rescaling</span></li>
+                        <li><span class="info-key">Pembagian Data</span><span class="info-val">Stratified Split 80:20 (1.600 / 400)</span></li>
+                        <li><span class="info-key">Filter Temporal</span><span class="info-val">Kedip 1–8 fr | Microsleep &ge; 20 fr</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="panel">
+                    <div class="panel-title">Perbandingan Performa Algoritma (400 Data Uji)</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Algoritma</th>
+                                <th>Akurasi</th>
+                                <th>Presisi</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Logistic Regression</td>
+                                <td>88,50%</td>
+                                <td>0,94</td>
+                                <td>0,82</td>
+                                <td>0,88</td>
+                            </tr>
+                            <tr>
+                                <td>SVM (Kernel RBF)</td>
+                                <td>90,75%</td>
+                                <td>0,95</td>
+                                <td>0,86</td>
+                                <td>0,90</td>
+                            </tr>
+                            <tr style="background: var(--surface-alt); font-weight: 700;">
+                                <td>Random Forest (Dipilih)</td>
+                                <td>91,75%</td>
+                                <td>0,95</td>
+                                <td>0,89</td>
+                                <td>0,91</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Confusion Matrix (Random Forest)</div>
+                    <p style="font-size: 0.82rem; color: var(--muted);">Evaluasi pada 400 sampel data uji (200 Active, 200 Fatigue):</p>
+                    <div class="cm-grid">
+                        <div class="cm-cell">
+                            <span>True Active (TN)</span>
+                            <strong style="color: var(--green);">190</strong>
+                        </div>
+                        <div class="cm-cell">
+                            <span>False Fatigue (FP)</span>
+                            <strong style="color: var(--yellow);">10</strong>
+                        </div>
+                        <div class="cm-cell">
+                            <span>False Active (FN)</span>
+                            <strong style="color: var(--red);">23</strong>
+                        </div>
+                        <div class="cm-cell">
+                            <span>True Fatigue (TP)</span>
+                            <strong style="color: var(--green);">177</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -381,7 +612,6 @@
                 const live = data.live;
                 const stats = data.stats;
 
-                // Update KPI
                 document.getElementById('kpi-microsleep').innerText = stats.total_microsleep;
                 document.getElementById('kpi-yawn').innerText = stats.total_yawn;
                 document.getElementById('kpi-pending').innerText = stats.pending_actions;
@@ -400,7 +630,6 @@
                 }
                 statusEl.innerHTML = `<span class="status-badge ${badgeClass}">${live.status}</span>`;
 
-                // Update Live Metrics
                 document.getElementById('live-fps').innerText = live.fps + ' FPS';
                 document.getElementById('val-ear').innerText = live.ear.toFixed(3);
                 document.getElementById('val-mar').innerText = live.mar.toFixed(3);
@@ -408,7 +637,6 @@
                 document.getElementById('val-yawns').innerText = live.total_yawns;
                 document.getElementById('btn-mode').innerText = 'Mode: ' + live.active_mode;
 
-                // Drowsy Bar
                 const pct = live.drowsy_ratio;
                 document.getElementById('val-drowsy-pct').innerText = pct + '%';
                 const bar = document.getElementById('drowsy-bar');
@@ -530,7 +758,6 @@
             fetchLiveStatus();
         }
 
-        // Initial load & polling
         loadWorkers();
         fetchLiveStatus();
         setInterval(fetchLiveStatus, 500);
